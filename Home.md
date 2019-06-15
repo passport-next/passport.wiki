@@ -137,12 +137,12 @@ There is a **Strategy Search** at [passportjs.org](http://passportjs.org)
 The following table lists commonly used strategies:
 
 |Strategy                                                       | Protocol                 |
-|---------------------------------------------------------------|--------------------------|------------------------------------------------|
-|[Local](https://github.com/passport-next/passport-local)         | HTML form               
-|[OpenID](https://github.com/passport-next/passport-openid)       | OpenID                       
-|[Facebook](https://github.com/passport-next/passport-facebook)   | OAuth 2.0                
-|[Google](https://github.com/passport-next/passport-google-oauth2) | OAuth 2.0        
-|[Twitter](https://github.com/passport-next/passport-twitter)     | OAuth                    
+|---------------------------------------------------------------|--------------------------|
+|[Local](https://github.com/passport-next/passport-local)         | HTML form   |         
+|[OpenID](https://github.com/passport-next/passport-openid)       | OpenID       |                
+|[Facebook](https://github.com/passport-next/passport-facebook)   | OAuth 2.0     |           
+|[Google](https://github.com/passport-next/passport-google-oauth2) | OAuth 2.0     |   
+|[Twitter](https://github.com/passport-next/passport-twitter)     | OAuth           |         
 
 ## Examples
 
