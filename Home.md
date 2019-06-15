@@ -136,21 +136,18 @@ There is a **Strategy Search** at [passportjs.org](http://passportjs.org)
 
 The following table lists commonly used strategies:
 
-|Strategy                                                       | Protocol                 |Developer                                       |
+|Strategy                                                       | Protocol                 |
 |---------------------------------------------------------------|--------------------------|------------------------------------------------|
-|[Local](https://github.com/jaredhanson/passport-local)         | HTML form                |[Jared Hanson](https://github.com/jaredhanson)  |
-|[OpenID](https://github.com/jaredhanson/passport-openid)       | OpenID                   |[Jared Hanson](https://github.com/jaredhanson)  |
-|[BrowserID](https://github.com/jaredhanson/passport-browserid) | BrowserID                |[Jared Hanson](https://github.com/jaredhanson)  |
-|[Facebook](https://github.com/jaredhanson/passport-facebook)   | OAuth 2.0                |[Jared Hanson](https://github.com/jaredhanson)  |
-|[Google](https://github.com/jaredhanson/passport-google)       | OpenID                   |[Jared Hanson](https://github.com/jaredhanson)  |
-|[Google](https://github.com/jaredhanson/passport-google-oauth) | OAuth / OAuth 2.0        |[Jared Hanson](https://github.com/jaredhanson)  |
-|[Twitter](https://github.com/jaredhanson/passport-twitter)     | OAuth                    |[Jared Hanson](https://github.com/jaredhanson)  |
-|[Azure Active Directory](https://github.com/AzureAD/passport-azure-ad)     | OAuth 2.0 / OpenID / SAML  |[Azure](https://github.com/azuread)  |
+|[Local](https://github.com/passport-next/passport-local)         | HTML form               
+|[OpenID](https://github.com/passport-next/passport-openid)       | OpenID                       
+|[Facebook](https://github.com/passport-next/passport-facebook)   | OAuth 2.0                
+|[Google](https://github.com/passport-next/passport-google-oauth2) | OAuth 2.0        
+|[Twitter](https://github.com/passport-next/passport-twitter)     | OAuth                    
 
 ## Examples
 
 - For a complete, working example, refer to the [example](https://github.com/passport/express-4.x-local-example)
-that uses [passport-local](https://github.com/jaredhanson/passport-local).
+that uses [passport-local](https://github.com/passport-next/passport-local).
 - **Local Strategy**: Refer to the following tutorials for setting up user authentication via LocalStrategy (`passport-local`):
     - Mongo
       - Express v3x - [Tutorial](http://mherman.org/blog/2016/09/25/node-passport-and-postgres/#.V-govpMrJE5) / [working example](https://github.com/mjhea0/passport-local-knex)
