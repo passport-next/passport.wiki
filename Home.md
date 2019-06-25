@@ -28,8 +28,8 @@ request.
 
 Passport uses the concept of strategies to authenticate requests.  Strategies
 can range from verifying username and password credentials, delegated
-authentication using [OAuth](http://oauth.net/) (for example, via [Facebook](http://www.facebook.com/)
-or [Twitter](http://twitter.com/)), or federated authentication using [OpenID](http://openid.net/).
+authentication using [OAuth](https://oauth.net/) (for example, via [Facebook](https://www.facebook.com/)
+or [Twitter](https://twitter.com/)), or federated authentication using [OpenID](https://openid.net/).
 
 Before authenticating requests, the strategy (or strategies) used by an
 application must be configured.
@@ -75,8 +75,8 @@ passport.deserializeUser(function(id, done) {
 
 #### Middleware
 
-To use Passport in an [Express](http://expressjs.com/) or
-[Connect](http://senchalabs.github.com/connect/)-based application, configure it
+To use Passport in an [Express](https://expressjs.com/) or
+[Connect](https://github.com/senchalabs/connect)-based application, configure it
 with the required `passport.initialize()` middleware.  If your application uses
 persistent login sessions (recommended, but not required), `passport.session()`
 middleware must also be used.
@@ -150,12 +150,12 @@ The following table lists commonly used strategies:
 that uses [passport-local](https://github.com/passport-next/passport-local).
 - **Local Strategy**: Refer to the following tutorials for setting up user authentication via LocalStrategy (`passport-local`):
     - Mongo
-      - Express v3x - [Tutorial](http://mherman.org/blog/2016/09/25/node-passport-and-postgres/#.V-govpMrJE5) / [working example](https://github.com/mjhea0/passport-local-knex)
-      - Express v4x - [Tutorial](http://mherman.org/blog/2015/01/31/local-authentication-with-passport-and-express-4/) / [working example](https://github.com/mjhea0/passport-local-express4)
+      - Express v3x - [Tutorial](https://mherman.org/blog/node-passport-and-postgres/) / [working example](https://github.com/mjhea0/passport-local-knex)
+      - Express v4x - [Tutorial](https://mherman.org/blog/local-authentication-with-passport-and-express-4/) / [working example](https://github.com/mjhea0/passport-local-express4)
     - Postgres
-      - [Tutorial](http://mherman.org/blog/2016/09/25/node-passport-and-postgres/) / [working example](https://github.com/mjhea0/passport-local-knex)
-      - Koa - [Tutorial](http://mherman.org/blog/2018/01/02/user-authentication-with-passport-and-koa) / [working example](https://github.com/mjhea0/node-koa-api)
+      - [Tutorial](https://mherman.org/blog/node-passport-and-postgres/) / [working example](https://github.com/mjhea0/passport-local-knex)
+      - Koa - [Tutorial](https://mherman.org/blog/user-authentication-with-passport-and-koa/) / [working example](https://github.com/mjhea0/node-koa-api)
 - **Social Authentication**: Refer to the following tutorials for setting up various social authentication strategies:
-    - Express v3x - [Tutorial](http://mherman.org/blog/2013/11/10/social-authentication-with-passport-dot-js/) / [working example](https://github.com/mjhea0/passport-examples)
-    - Express v4x - [Tutorial](http://mherman.org/blog/2015/09/26/social-authentication-in-node-dot-js-with-passport) / [working example](https://github.com/mjhea0/passport-social-auth)
+    - Express v3x - [Tutorial](https://mherman.org/blog/social-authentication-with-passport-dot-js/) / [working example](https://github.com/mjhea0/passport-examples)
+    - Express v4x - [Tutorial](https://mherman.org/blog/social-authentication-in-node-dot-js-with-passport/) / [working example](https://github.com/mjhea0/passport-social-auth)
 
