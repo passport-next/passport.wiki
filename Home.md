@@ -17,7 +17,7 @@ Passport Next aims to:
 
 **Passport Next does not aim to be backwards compatible with the upstream repositories. 
 The changes required to keep up to date and functioning prohibit that so if you're migrating
-from the upstream modules please test your code thouroughly!**
+from the upstream modules please test your code thoroughly!**
 
 If you wish to join the team please raise an issue and one of the maintainers will assess your
 request.
