@@ -1,161 +1,295 @@
+## Differences between Passport and Passport Next
 
-## Differences between passport and passport-next
-
-[Passport Next](https://github.com/passport-next) was created as a fork of the Passport repositories
-when the upstream repositories became stale and stopped working due to changes at the various
-authentication providers (e.g. Facebook API deprecation, Tumblr using HTTPS etc.)
+[Passport Next](https://github.com/passport-next) was created as a fork of the
+Passport repositories to keep authentication integrations current and
+maintained.
 
 Passport Next aims to:
 
-* Keep the modules up to date with the various authentication providers
-* Maintain up to date dependencies
-* Address any security issues promptly
-* Ensure compatibility with the current [supported versions](https://github.com/nodejs/Release) of Node
-* Maintain the repositories in an organisation so maintaining isn't the responsibility of one person
-* Follow [Semantic Versioning](https://semver.org/)
-* Keep an up to date CHANGELOG.md
+- Keep integrations current with authentication providers
+- Maintain up-to-date dependencies
+- Address security issues promptly
+- Support the Node.js versions declared by each package
+- Distribute maintenance across an organization
+- Follow [Semantic Versioning](https://semver.org/)
+- Maintain an up-to-date changelog
 
-**Passport Next does not aim to be backwards compatible with the upstream repositories. 
-The changes required to keep up to date and functioning prohibit that so if you're migrating
-from the upstream modules please test your code thoroughly!**
+Passport Next does not guarantee compatibility with upstream Passport packages.
+Test your application and strategies thoroughly when migrating from upstream
+Passport or between major Passport Next releases.
 
-If you wish to join the team please raise an issue and one of the maintainers will assess your
-request.
+To join the maintenance team, open an issue in the relevant repository.
+
+## Installation
+
+Passport 4.x requires Node.js `^22.22.2 || >=24.15.0` and is distributed as
+native ESM.
+
+```shell
+npm install @passport-next/passport
+```
+
+For an Express application using local authentication and sessions:
+
+```shell
+npm install express express-session @passport-next/passport-local
+```
 
 ## Usage
 
-#### Strategies
+### Imports
 
-Passport uses the concept of strategies to authenticate requests.  Strategies
-can range from verifying username and password credentials, delegated
-authentication using [OAuth](https://oauth.net/) (for example, via [Facebook](https://www.facebook.com/)
-or [Twitter](https://twitter.com/)), or federated authentication using [OpenID](https://openid.net/).
+The default export is the shared Passport singleton. Constructors and strategy
+base classes are also available as named exports.
 
-Before authenticating requests, the strategy (or strategies) used by an
-application must be configured.
-
-```javascript
-passport.use(new LocalStrategy(
-  function(username, password, done) {
-    User.findOne({ username: username }, function (err, user) {
-      if (err) { return done(err); }
-      if (!user) { return done(null, false); }
-      if (!user.verifyPassword(password)) { return done(null, false); }
-      return done(null, user);
-    });
-  }
-));
+```js
+import express from 'express';
+import expressSession from 'express-session';
+import passport from '@passport-next/passport';
+import { Strategy as LocalStrategy } from '@passport-next/passport-local';
 ```
 
-There are 480+ strategies. Find the ones you want at: [passportjs.org](http://passportjs.org)
+### Strategies
 
-#### Sessions
+Passport uses strategies to authenticate requests. Strategies can verify local
+credentials or delegate authentication to OAuth, OpenID, and other identity
+providers.
 
-Passport will maintain persistent login sessions.  In order for persistent
-sessions to work, the authenticated user must be serialized to the session, and
-deserialized when subsequent requests are made.
+Configure each strategy before authenticating requests. The current local
+strategy supports an async verification function that returns an object
+containing `user` and optional `info` and `status` properties.
 
-Passport does not impose any restrictions on how your user records are stored.
-Instead, you provide functions to Passport which implements the necessary
-serialization and deserialization logic.  In a typical application, this will be
-as simple as serializing the user ID, and finding the user by ID when
-deserializing.
+```js
+passport.use(new LocalStrategy(async (username, password) => {
+  const user = await User.findOne({ username });
 
-```javascript
-passport.serializeUser(function(user, done) {
+  if (!user || !user.verifyPassword(password)) {
+    return {
+      user: false,
+      info: { message: 'Incorrect username or password.' }
+    };
+  }
+
+  return { user };
+}));
+```
+
+Errors thrown by the async verification function are passed to Passport's error
+handling.
+
+Most strategies written for Passport Next 3.x should continue to work with 4.x.
+Passport still accepts strategy objects that implement
+`authenticate(request, options)` and augments them with `success`, `fail`,
+`redirect`, `pass`, and `error`. A strategy does not need to pass an
+`instanceof` check.
+
+Custom strategy packages may still require updates for native ESM, supported
+Node.js versions, or changes to their own dependencies.
+
+### Sessions
+
+Passport can maintain persistent login sessions. The application supplies
+functions that serialize an authenticated user into the session and deserialize
+that value on subsequent requests.
+
+Passport 4.x invokes serializers and deserializers using a request-first
+signature. They can return a synchronous result or a Promise.
+
+```js
+passport.serializeUser((_request, user) => user.id);
+
+passport.deserializeUser(async (_request, id) => {
+  const user = await User.findById(id);
+  return user || false;
+});
+```
+
+A serializer normally returns a small stable identifier. A deserializer returns
+the corresponding user, or `false` if that user no longer exists.
+
+Callback-style hooks remain supported:
+
+```js
+passport.serializeUser((_request, user, done) => {
   done(null, user.id);
 });
 
-passport.deserializeUser(function(id, done) {
-  User.findById(id, function (err, user) {
-    done(err, user);
-  });
+passport.deserializeUser((_request, id, done) => {
+  User.findById(id)
+    .then(user => {
+      done(null, user || false);
+    })
+    .catch(error => {
+      done(error);
+    });
 });
 ```
 
-#### Middleware
+Do not return `done(...)`. Passport treats non-`undefined` return values and
+Promises as handler results.
 
-To use Passport in an [Express](https://expressjs.com/) or
-[Connect](https://github.com/senchalabs/connect)-based application, configure it
-with the required `passport.initialize()` middleware.  If your application uses
-persistent login sessions (recommended, but not required), `passport.session()`
-middleware must also be used.
+### Middleware
 
-```javascript
+Use `passport.initialize()` for every application using Passport. When
+persistent sessions are enabled, configure `express-session` before Passport
+and add `passport.session()`.
+
+```js
 const app = express();
-app.use(require('serve-static')(__dirname + '/../../public'));
-app.use(require('cookie-parser')());
-app.use(require('body-parser').urlencoded({ extended: true }));
-app.use(require('express-session')({ secret: 'keyboard cat', resave: true, saveUninitialized: true }));
+
+app.use(express.static(new URL('../public', import.meta.url).pathname));
+app.use(express.urlencoded({ extended: false }));
+
+app.use(expressSession({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production'
+  }
+}));
+
 app.use(passport.initialize());
 app.use(passport.session());
 ```
 
-#### Authenticate Requests
+`cookie-parser` is not required by `express-session`.
 
-Passport provides an `authenticate()` function, which is used as route
-middleware to authenticate requests.
+Use a strong secret supplied through application configuration rather than
+hard-coding it. Production applications using secure cookies must also be
+served over HTTPS and may need to configure Express's `trust proxy` setting.
 
-```javascript
-app.post('/login', 
-  passport.authenticate('local', { failureRedirect: '/login' }),
-  function(req, res) {
-    res.redirect('/');
-  });
+### Authenticate Requests
+
+Use `passport.authenticate()` as route middleware.
+
+```js
+app.post(
+  '/login',
+  passport.authenticate('local', {
+    failureRedirect: '/login',
+    successRedirect: '/'
+  })
+);
 ```
 
-#### Protect Routes When Using Sessions
+Passport supports both success and failure redirects without requiring Express's
+`response.redirect()` method. It uses the framework method when available and
+falls back to the native Node.js response API for Connect-compatible responses.
 
-Passport provides an `isAuthenticated()` function on the request object, which 
-is used to determine if the user has been authenticated and stored in the 
-session.
+An application callback can take complete control over the result:
 
-```javascript
-app.post('/some/protected/route', 
-  function(req, res, next) {
-    if(req.isAuthenticated()){
-      next();
-    } else {
-      next(new Error('Unauthorized'));
+```js
+app.post(
+  '/login',
+  passport.authenticate('local', (error, user, info) => {
+    if (error) {
+      throw error;
     }
-  });
+
+    if (!user) {
+      return { authenticated: false, info };
+    }
+
+    return { authenticated: true, user };
+  })
+);
 ```
 
-For a more complete solution to handling unauthenticated users, see 
-[connect-ensure-login](https://github.com/jaredhanson/connect-ensure-login), a
-middleware to ensure login sessions.
+When supplying an authentication callback, the application is responsible for
+logging in the user, establishing any session, and sending the response.
+
+### Log In a User
+
+Passport adds `logIn()` and its alias `login()` to initialized requests. The
+method assigns the authenticated user and, unless sessions are disabled,
+serializes the user into the session.
+
+```js
+app.post('/account/switch', async (request, response, next) => {
+  try {
+    const user = await User.findById(request.body.userId);
+    await request.logIn(user);
+    response.redirect('/account');
+  } catch (error) {
+    next(error);
+  }
+});
+```
+
+To authenticate only the current request without establishing a session:
+
+```js
+await request.logIn(user, { session: false });
+```
+
+### Protect Routes When Using Sessions
+
+Passport adds `isAuthenticated()` and `isUnauthenticated()` to initialized
+requests.
+
+```js
+const requireAuthentication = (request, response, next) => {
+  if (request.isAuthenticated()) {
+    next();
+    return;
+  }
+
+  response.redirect('/login');
+};
+
+app.get('/account', requireAuthentication, (request, response) => {
+  response.json(request.user);
+});
+```
+
+For reusable session-protection middleware, see
+[connect-ensure-login](https://github.com/jaredhanson/connect-ensure-login).
 
 ## Strategies
 
-Passport has a comprehensive set of **over 480** authentication strategies
-covering social networking, enterprise integration, API services, and more.
+Passport supports strategies for local credentials, social authentication,
+enterprise identity, API services, and other authentication protocols.
 
-## Search all strategies
+Common Passport Next strategies include:
 
-There is a **Strategy Search** at [passportjs.org](http://passportjs.org)
+| Strategy | Protocol |
+| --- | --- |
+| [Local](https://github.com/passport-next/passport-local) | Username and password |
+| [OpenID](https://github.com/passport-next/passport-openid) | OpenID |
+| [Facebook](https://github.com/passport-next/passport-facebook) | OAuth 2.0 |
+| [Google](https://github.com/passport-next/passport-google-oauth2) | OAuth 2.0 |
+| [Twitter](https://github.com/passport-next/passport-twitter) | OAuth |
 
-The following table lists commonly used strategies:
+Additional strategies can be found through the
+[Passport strategy search](https://www.passportjs.org/packages/). Check package
+compatibility, maintenance status, module format, and supported Node.js versions
+before adding a strategy.
 
-|Strategy                                                       | Protocol                 |
-|---------------------------------------------------------------|--------------------------|
-|[Local](https://github.com/passport-next/passport-local)         | HTML form   |         
-|[OpenID](https://github.com/passport-next/passport-openid)       | OpenID       |                
-|[Facebook](https://github.com/passport-next/passport-facebook)   | OAuth 2.0     |           
-|[Google](https://github.com/passport-next/passport-google-oauth2) | OAuth 2.0     |   
-|[Twitter](https://github.com/passport-next/passport-twitter)     | OAuth           |         
+## Migration Notes
 
-## Examples
+When migrating from Passport Next 3.x to 4.x:
 
-- For a complete, working example, refer to the [example](https://github.com/passport/express-4.x-local-example)
-that uses [passport-local](https://github.com/passport-next/passport-local).
-- **Local Strategy**: Refer to the following tutorials for setting up user authentication via LocalStrategy (`passport-local`):
-    - Mongo
-      - Express v3x - [Tutorial](https://mherman.org/blog/node-passport-and-postgres/) / [working example](https://github.com/mjhea0/passport-local-knex)
-      - Express v4x - [Tutorial](https://mherman.org/blog/local-authentication-with-passport-and-express-4/) / [working example](https://github.com/mjhea0/passport-local-express4)
-    - Postgres
-      - [Tutorial](https://mherman.org/blog/node-passport-and-postgres/) / [working example](https://github.com/mjhea0/passport-local-knex)
-      - Koa - [Tutorial](https://mherman.org/blog/user-authentication-with-passport-and-koa/) / [working example](https://github.com/mjhea0/node-koa-api)
-- **Social Authentication**: Refer to the following tutorials for setting up various social authentication strategies:
-    - Express v3x - [Tutorial](https://mherman.org/blog/social-authentication-with-passport-dot-js/) / [working example](https://github.com/mjhea0/passport-examples)
-    - Express v4x - [Tutorial](https://mherman.org/blog/social-authentication-in-node-dot-js-with-passport/) / [working example](https://github.com/mjhea0/passport-social-auth)
+- Use ESM `import` statements instead of CommonJS `require()`
+- Run a supported Node.js version
+- Update custom strategy imports for ESM where necessary
+- Change serializers, deserializers, and auth-info transforms to the
+  request-first signature
+- Call `done(...)` without returning it when retaining callback-style hooks
+- Review custom `userProperty` values because Passport rejects protected request
+  properties such as `__proto__`, `_passport`, and `logIn`
 
+See the repository
+[CHANGELOG](https://github.com/passport-next/passport/blob/master/CHANGELOG.md)
+for the complete list of changes.
+
+## Examples and Help
+
+- [Passport Next organization](https://github.com/passport-next)
+- [Passport Next issues](https://github.com/passport-next/passport/issues)
+- [Passport Local](https://github.com/passport-next/passport-local)
+- [Express](https://expressjs.com/)
+- [Node.js release schedule](https://github.com/nodejs/Release)
+- Questions tagged `passport.js`
