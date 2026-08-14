@@ -182,20 +182,33 @@ falls back to the native Node.js response API for Connect-compatible responses.
 An application callback can take complete control over the result:
 
 ```js
-app.post(
-  '/login',
-  passport.authenticate('local', (error, user, info) => {
-    if (error) {
-      throw error;
-    }
+app.post('/login', (request, response, next) => {
+  passport.authenticate('local', async (error, user, info) => {
+    try {
+      if (error) {
+        next(error);
+        return;
+      }
 
-    if (!user) {
-      return { authenticated: false, info };
-    }
+      if (!user) {
+        response.status(401).json({
+          authenticated: false,
+          info
+        });
+        return;
+      }
 
-    return { authenticated: true, user };
-  })
-);
+      await request.logIn(user);
+
+      response.json({
+        authenticated: true,
+        user
+      });
+    } catch (loginError) {
+      next(loginError);
+    }
+  })(request, response, next);
+});
 ```
 
 When supplying an authentication callback, the application is responsible for
